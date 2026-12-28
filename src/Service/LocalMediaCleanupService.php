@@ -30,4 +30,32 @@ class LocalMediaCleanupService
         }
         return $deleted;
     }
+
+    /**
+     * Remove specific upload media records. Omeka deletes the stored original with the record.
+     *
+     * @param int[] $mediaIds
+     */
+    public function deleteUploadMediaByIds(array $mediaIds): bool
+    {
+        $deleted = false;
+        foreach ($mediaIds as $mediaId) {
+            $mediaId = (int) $mediaId;
+            if ($mediaId <= 0) {
+                continue;
+            }
+            try {
+                $media = $this->api->read('media', $mediaId)->getContent();
+            } catch (\Throwable $e) {
+                continue;
+            }
+            if ($media->ingester() !== 'upload') {
+                continue;
+            }
+            $this->api->delete('media', $mediaId);
+            $deleted = true;
+        }
+
+        return $deleted;
+    }
 }

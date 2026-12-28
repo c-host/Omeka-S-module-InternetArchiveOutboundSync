@@ -49,6 +49,7 @@ class Module extends AbstractModule
             [
                 'InternetArchiveOutboundSync\Controller\Admin\Push',
                 'InternetArchiveOutboundSync\Controller\Admin\PublishItems',
+                'InternetArchiveOutboundSync\Controller\Admin\AdditionalFiles',
                 'InternetArchiveOutboundSync\Controller\Admin\PublishRevisions',
                 'InternetArchiveOutboundSync\Controller\Admin\History',
                 'InternetArchiveOutboundSync\Controller\Admin\Config',

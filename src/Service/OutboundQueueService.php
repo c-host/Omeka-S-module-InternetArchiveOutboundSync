@@ -10,6 +10,8 @@ class OutboundQueueService
 
     public const QUEUE_TYPE_METADATA_REVISION = 'metadata_revision';
 
+    public const QUEUE_TYPE_ADDITIONAL_FILES = 'additional_files';
+
     protected Connection $connection;
 
     protected $api;
@@ -87,6 +89,54 @@ class OutboundQueueService
             $snapshot,
             $contributionId
         );
+    }
+
+    /**
+     * Queue local upload media for an item that already exists on Internet Archive.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function enqueueAdditionalFiles(int $itemId): ?array
+    {
+        if ($this->hasActiveQueueRow($itemId, self::QUEUE_TYPE_ADDITIONAL_FILES)) {
+            return null;
+        }
+        $item = $this->api->read('items', $itemId)->getContent();
+        $iaIdentifier = $this->idParser->fromItem($item);
+        if (!$iaIdentifier) {
+            return null;
+        }
+        $manifest = $this->buildAdditionalFilesManifest($item);
+        if ($manifest['files'] === []) {
+            return null;
+        }
+        $snapshot = [
+            'files' => $manifest['files'],
+            'file_sort_method' => $manifest['sort_method'],
+            'title' => $this->firstTitle($item),
+        ];
+
+        return $this->insertQueueRow(
+            $itemId,
+            $iaIdentifier,
+            self::QUEUE_TYPE_ADDITIONAL_FILES,
+            $snapshot
+        );
+    }
+
+    /**
+     * Upload media only. Does not add a synthetic audio cover.
+     *
+     * @param \Omeka\Api\Representation\ItemRepresentation $item
+     * @return array{
+     *   files: array<int, array{media_id: int, filename: string, size: int, sha256: string, mime: ?string}>,
+     *   sort_method: string,
+     *   warning: ?string
+     * }
+     */
+    public function buildAdditionalFilesManifest($item): array
+    {
+        return $this->manifestOrder->orderManifest($this->collectRawUploadMediaManifest($item));
     }
 
     /**

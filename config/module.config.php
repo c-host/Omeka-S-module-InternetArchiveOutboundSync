@@ -29,6 +29,8 @@ return [
             Service\AudioPublishService::class => Service\AudioPublishServiceFactory::class,
             Service\OutboundQueueService::class => Service\OutboundQueueServiceFactory::class,
             Service\ContributionPublishService::class => Service\ContributionPublishServiceFactory::class,
+            Service\AdditionalFilesPublishService::class => Service\AdditionalFilesPublishServiceFactory::class,
+            Service\AdditionalFilesSelectionService::class => Service\AdditionalFilesSelectionServiceFactory::class,
             Service\IaMediaLinkService::class => Service\IaMediaLinkServiceFactory::class,
             Service\LocalMediaCleanupService::class => Service\LocalMediaCleanupServiceFactory::class,
             Service\ConnectionTestService::class => Service\ConnectionTestServiceFactory::class,
@@ -40,6 +42,7 @@ return [
             Service\IaIdentifierParser::class => Service\IaIdentifierParser::class,
             Service\MediaLocalPath::class => Service\MediaLocalPath::class,
             Service\PublishItemsPageSession::class => Service\PublishItemsPageSession::class,
+            Service\AdditionalFilesPageSession::class => Service\AdditionalFilesPageSession::class,
             Service\PublishRevisionsPageSession::class => Service\PublishRevisionsPageSession::class,
             Service\PushPageSession::class => Service\PushPageSession::class,
         ],
@@ -48,6 +51,7 @@ return [
         'invokables' => [
             'InternetArchiveOutboundSync\Controller\Admin\Push' => Controller\Admin\PushController::class,
             'InternetArchiveOutboundSync\Controller\Admin\PublishItems' => Controller\Admin\PublishItemsController::class,
+            'InternetArchiveOutboundSync\Controller\Admin\AdditionalFiles' => Controller\Admin\AdditionalFilesController::class,
             'InternetArchiveOutboundSync\Controller\Admin\PublishRevisions' => Controller\Admin\PublishRevisionsController::class,
             'InternetArchiveOutboundSync\Controller\Admin\History' => Controller\Admin\HistoryController::class,
             'InternetArchiveOutboundSync\Controller\Admin\Config' => Controller\Admin\ConfigController::class,
@@ -58,6 +62,7 @@ return [
             Form\ConfigForm::class => Form\ConfigForm::class,
             Form\PushForm::class => Form\PushForm::class,
             Form\PublishItemsForm::class => Form\PublishItemsForm::class,
+            Form\AdditionalFilesForm::class => Form\AdditionalFilesForm::class,
             Form\PublishRevisionsForm::class => Form\PublishRevisionsForm::class,
         ],
     ],
@@ -127,6 +132,13 @@ return [
                         'controller' => 'publish-items',
                         'action' => 'index',
                         'resource' => 'InternetArchiveOutboundSync\Controller\Admin\PublishItems',
+                    ],
+                    [
+                        'label' => 'Add files to existing items', // @translate
+                        'route' => 'admin/internet-archive-outbound-sync/default',
+                        'controller' => 'additional-files',
+                        'action' => 'index',
+                        'resource' => 'InternetArchiveOutboundSync\Controller\Admin\AdditionalFiles',
                     ],
                     [
                         'label' => 'Publish metadata revisions', // @translate

@@ -77,6 +77,7 @@ ZIP install extracts plain files (not a git repository). To publish module chang
 
 - **IA Outbound → Push metadata** — mapped item sets, before/after preview, metadata patch
 - **IA Outbound → Publish user-submitted items** — Collecting staging item set, S3 upload
+- **IA Outbound → Add files to existing items** — upload new Omeka files onto an Internet Archive item that already exists
 - **IA Outbound → Publish metadata revisions** — Contribute-approved metadata changes on existing IA items
 - **IA Outbound → History** — per-run results and logs
 - **Modules → Configure** — credentials, item set mapping, contributions item set, connection test
@@ -94,6 +95,10 @@ Metadata push can be disabled under **Modules → Configure** so you can preview
 ### Publish user-submitted items
 
 Lists items in the configured **Contributions item set** created by Collecting forms (oldest first). Each must have upload media and no IA identifier yet. After preview and confirmation, files upload via S3. By default, the staging Omeka item is deleted after success.
+
+### Add files to an existing Internet Archive item
+
+On an item that already has an Internet Archive identifier, add transcripts, captions, images, or other files as normal Omeka upload media. Then use **IA Outbound → Add files to existing items**. The module uploads only those files onto the existing identifier. It does not create a new item and does not send a collection id. The S3 keys must be allowed to write to that item. After verification, local upload media are removed when **Delete local upload files after IA verify** is enabled. The thumbnail and embed stay on the Omeka item.
 
 ### Publish metadata revisions
 

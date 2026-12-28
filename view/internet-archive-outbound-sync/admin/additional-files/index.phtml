@@ -1,0 +1,75 @@
+<?php
+$translate = $this->plugin('translate');
+$form = $this->form;
+$form->prepare();
+
+echo $this->pageTitle($translate('Add files to existing items'), 1, $translate('IA Outbound'));
+echo $this->partial('internet-archive-outbound-sync/admin/partials/setup-checklist', ['setupStatus' => $this->setupStatus]);
+?>
+<p class="explanation">
+<?php echo $translate('Attach transcripts, captions, images, or other files to an imported item as upload media. This sends only those files to the Internet Archive item that already exists. The thumbnail and embed stay on the Omeka item. A collection id is not used.'); ?>
+</p>
+<?php if (empty($this->hasCredentials)): ?>
+<p class="error"><?php echo $translate('Set IA_S3_ACCESS_KEY and IA_S3_SECRET_KEY before uploading. The keys must be allowed to write to these Internet Archive items.'); ?></p>
+<?php endif; ?>
+<?php if (!empty($this->deleteLocalFiles)): ?>
+<p class="explanation"><?php echo $translate('After a verified upload, the local upload media are removed from Omeka. The files remain on Internet Archive.'); ?></p>
+<?php endif; ?>
+<p class="ia-outbound-push-scope">
+<?php echo sprintf(
+    $translate('%d item(s) have an Internet Archive identifier and at least one local upload file.'),
+    (int) $this->readyCount
+); ?>
+</p>
+<?php
+echo $this->headLink()->appendStylesheet($this->assetUrl('css/push-form.css', 'InternetArchiveOutboundSync'));
+$form->setAttribute('class', 'ia-outbound-push-form ia-outbound-additional-files-form');
+echo $this->form()->openTag($form);
+?>
+<div class="field ia-publish-items-field">
+    <?php echo $this->formLabel($form->get('item_ids')); ?>
+    <div class="ia-publish-items-checkboxes">
+        <?php echo $this->formElement($form->get('item_ids')); ?>
+    </div>
+</div>
+<div class="ia-outbound-push-actions">
+    <?php echo $this->formSubmit($form->get('submit_preview')); ?>
+</div>
+<?php if ($this->previews): ?>
+<div class="ia-outbound-push-previews">
+<h2><?php echo $translate('Preview'); ?></h2>
+<?php foreach ($this->previews as $itemId => $preview): ?>
+<?php $status = (string) ($preview['status'] ?? ''); ?>
+<div class="ia-publish-item-preview-card">
+    <h3><?php echo sprintf($translate('Item #%s'), (int) $itemId); ?>
+        <?php if (!empty($preview['item_title'])): ?>
+            — <?php echo $this->escapeHtml($preview['item_title']); ?>
+        <?php endif; ?>
+    </h3>
+    <?php if ($status === 'failed'): ?>
+        <p class="error"><?php echo $this->escapeHtml($preview['message'] ?? ''); ?></p>
+    <?php else: ?>
+        <p>
+            <?php echo $translate('Internet Archive identifier'); ?>:
+            <code><?php echo $this->escapeHtml($preview['ia_identifier'] ?? ''); ?></code>
+        </p>
+        <ul>
+        <?php foreach ($preview['files'] ?? [] as $file): ?>
+            <li><?php echo $this->escapeHtml((string) ($file['filename'] ?? '')); ?></li>
+        <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</div>
+<?php endforeach; ?>
+<div class="field">
+    <?php echo $this->formElement($form->get('acknowledge')); ?>
+    <?php echo $this->formLabel($form->get('acknowledge')); ?>
+</div>
+<div class="ia-outbound-push-actions">
+    <?php echo $this->formSubmit($form->get('submit_publish')); ?>
+</div>
+</div>
+<?php endif; ?>
+<?php
+echo $this->formElement($form->get('preview_token'));
+echo $this->form()->closeTag();

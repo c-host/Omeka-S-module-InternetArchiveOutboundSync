@@ -14,6 +14,7 @@ $scripts = [
     's3_meta_headers.php',
     'ia_s3_meta_header_names.php',
     'audio_publish_cover.php',
+    'additional_files_missing.php',
     'languages_from_item.php',
     'metadata_merge_and_subjects.php',
 ];
